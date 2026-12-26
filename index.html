@@ -713,13 +713,13 @@ function spawn(){let P=[];for(let i=0;i<24;i++){const a=i/24*PI*2,x=sin(a)*(AR-3
 function push(e){evs.push([seq++,...e]);if(evs.length>26)evs.splice(0,evs.length-26);evT=performance.now()}let evT=0,lastSend=0;
 const f2=v=>+v.toFixed(2),f3=v=>+v.toFixed(3);
 function send(){if(!net)return;const t=performance.now();if(t-lastSend<48)return;lastSend=t;if(t-evT>2500)evs.length=0;
-  let o={v:1,j:joinT,n:me.name,p:[f2(me.x),f2(me.y),f2(me.z),f2(me.vx),f2(me.vy),f2(me.vz),f3(me.yaw),f3(me.pitch),f2(me.duck),me.ground?1:0],h:me.hp,a:me.alive?1:0,w:me.w,k:me.k,d:me.d,q:me.prot>now?1:0,c:me.cls,g:me.ghost?1:0,u:me.ultT>now?1:0,r:me.root>now?1:0,dc:me.dc?me.dc.map(d=>d.gone?0:[f2(d.x),f2(d.z),f2(d.yaw)]):null,t:me.gate,ev:evs.slice(),m:host?{...match,rem:floor(match.rem)}:null,off:document.hidden?1:0};
+  let o={v:1,j:joinT,n:me.name,p:[f2(me.x),f2(me.y),f2(me.z),f2(me.vx),f2(me.vy),f2(me.vz),f3(me.yaw),f3(me.pitch),f2(me.duck),me.ground?1:0],h:me.hp,a:me.alive?1:0,w:me.w,k:me.k,d:me.d,i:match.id,q:me.prot>now?1:0,c:me.cls,g:me.ghost?1:0,u:me.ultT>now?1:0,r:me.root>now?1:0,dc:me.dc?me.dc.map(d=>d.gone?0:[f2(d.x),f2(d.z),f2(d.yaw)]):null,t:me.gate,ev:evs.slice(),m:host?{...match,rem:floor(match.rem)}:null,off:document.hidden?1:0};
   while(JSON.stringify(o).length>3700&&o.ev.length)o.ev.shift();net.presence(o).catch(()=>{})}
 function receive(dt){if(!net)return;const ps=net.peers(),live=new Set();let hosts=[],cand=[];
   for(const p of ps){if(p.sameTab){me.id=p.peer;continue}const q=p.presence;if(q?.v!==1||!Array.isArray(q.p)||q.off)continue;live.add(p.peer);
     const num=(v,a,b)=>clamp(Number(v)||0,a,b);let e=others.get(p.peer);if(!e){e={id:p.peer,x:+q.p[0]||0,y:+q.p[1]||0,z:+q.p[2]||0,yaw:0,pitch:0,duck:0,vx:0,vy:0,vz:0,team:0,stepD:0};others.set(e.id,e);seen.set(e.id,Array.isArray(q.ev)&&q.ev.length?Number(q.ev.at(-1)[0])||0:0);e.fresh=1}
     if(q!==e.raw){e.raw=q;e.name=esc(q.n);[e.tx,e.ty,e.tz]=[num(q.p[0],-AR-1,AR+1),num(q.p[1],-1,20),num(q.p[2],-AR-1,AR+1)];[e.vx,e.vy,e.vz]=[num(q.p[3],-30,30),num(q.p[4],-40,15),num(q.p[5],-30,30)];e.tyaw=num(q.p[6],-1e4,1e4);e.tp=num(q.p[7],-1.6,1.6);e.duck=num(q.p[8],0,1);e.ground=!!q.p[9];e.age=0;
-      const was=e.alive;e.alive=!!q.a;if(e.alive&&!was){e.x=e.tx;e.y=e.ty;e.z=e.tz}e.hp=num(q.h,0,100);e.w=floor(num(q.w,0,4));e.k=floor(num(q.k,0,999));e.d=floor(num(q.d,0,999));e.prot=q.q?1:0;e.cls=floor(num(q.c,0,3));e.ghost=!!q.g;e.ulti=!!q.u;e.rooted=!!q.r;readDc(e,q.dc);e.gate=Array.isArray(q.t)&&e.alive?[num(q.t[0],-AR-1,AR+1),num(q.t[1],0,20),num(q.t[2],-AR-1,AR+1)]:null;if(e.cls==3&&hypot(e.tx-e.x,e.tz-e.z)>3.5){e.x=e.tx;e.y=e.ty;e.z=e.tz}e.j=num(q.j,0,1e15);
+      const was=e.alive;e.alive=!!q.a;if(e.alive&&!was){e.x=e.tx;e.y=e.ty;e.z=e.tz}e.hp=num(q.h,0,100);e.w=floor(num(q.w,0,4));e.k=floor(num(q.k,0,999));e.d=floor(num(q.d,0,999));e.mid=num(q.i,0,1e9);e.prot=q.q?1:0;e.cls=floor(num(q.c,0,3));e.ghost=!!q.g;e.ulti=!!q.u;e.rooted=!!q.r;readDc(e,q.dc);e.gate=Array.isArray(q.t)&&e.alive?[num(q.t[0],-AR-1,AR+1),num(q.t[1],0,20),num(q.t[2],-AR-1,AR+1)]:null;if(e.cls==3&&hypot(e.tx-e.x,e.tz-e.z)>3.5){e.x=e.tx;e.y=e.ty;e.z=e.tz}e.j=num(q.j,0,1e15);
       if(Array.isArray(q.ev))for(const v of q.ev){if(!Array.isArray(v)||!(v[0]>seen.get(e.id)))continue;seen.set(e.id,v[0]);
         if(v[1]=='s')remoteShot(e,floor(num(v[2],0,4)),new THREE.Vector3(num(v[3],-60,60),num(v[4],-1,150),num(v[5],-60,60)),v[6]);
         else if(v[1]=='q')cast(e,floor(num(v[2],0,3)),[num(v[3],-AR-1,AR+1),num(v[4],0,20),num(v[5],-AR-1,AR+1)],[num(v[6],-1,1),num(v[7],-1,1),num(v[8],-1,1)]);
@@ -732,10 +732,11 @@ function receive(dt){if(!net)return;const ps=net.peers(),live=new Set();let host
   // Wer am längsten da ist, führt Zeit und Teams
   if(document.hidden)host=false;else if(hosts.length){hosts.sort((a,b)=>a[0]<b[0]?-1:1);if(host&&hosts[0][0]<me.id)host=false;if(!host)adopt(hosts[0][1])}
   else if(!host&&now>claimAt){cand.sort((a,b)=>a[0]-b[0]);const f=cand[0];if(!f||joinT<f[0]||(joinT==f[0]&&me.id<f[1])||now>claimAt+2.5)host=true}
+  for(const e of others.values())if(e.raw&&e.mid!==match.id){e.k=0;e.d=0}else if(e.raw){e.k=floor(clamp(Number(e.raw.k)||0,0,999));e.d=floor(clamp(Number(e.raw.d)||0,0,999))}
   if(host)hostTick(dt);for(const e of ents())e.team=mode&&Object.hasOwn(match.tm,e.id)?match.tm[e.id]?1:0:0}
 let claimAt=0;
 function adopt(m){const id=Number(m.id)||0;const old=match.id,oph=match.ph;match={id,ph:['wait','play','end'].includes(m.ph)?m.ph:'wait',rem:Math.ceil(match.rem)==Number(m.rem)||floor(match.rem)==Number(m.rem)?match.rem:clamp(Number(m.rem)||0,0,TIME),tm:m.tm&&typeof m.tm=='object'?m.tm:{},ts:[Number(m.ts?.[0])||0,Number(m.ts?.[1])||0],win:String(m.win??'')};changed(old,oph)}
-function changed(old,oph){if(match.id!==old&&match.ph=='play'){me.k=me.d=0;me.ult=0;me.ultT=0;me.respawn=0;me.alive=false;feedClear();ents().forEach(e=>e.str=e.mul=0)}if(match.ph=='end'&&oph!='end'){const w=match.win===(mode?String(me.team):me.id);S.end(w)}}
+function changed(old,oph){if(match.id!==old){me.k=me.d=0;me.ult=0;me.ultT=0;me.respawn=0;me.alive=false;feedClear();ents().forEach(e=>e.str=e.mul=0)}if(match.ph=='end'&&oph!='end'){const w=match.win===(mode?String(me.team):me.id);S.end(w)}}
 const feedClear=()=>$('feed').replaceChildren();
 function hostTick(dt){const L=ents(),old=match.id,oph=match.ph;
   if(mode){const tm={},n=[0,0];for(const e of L)if(Object.hasOwn(match.tm,e.id)&&n[match.tm[e.id]]<2){tm[e.id]=match.tm[e.id];n[tm[e.id]]++}for(const e of L.slice().sort((a,b)=>(a===me?joinT:a.j)-(b===me?joinT:b.j)))if(!(e.id in tm)&&n[0]+n[1]<4){const t=n[1]<n[0]?1:0;tm[e.id]=t;n[t]++}if(abs(n[0]-n[1])>1){const b=n[0]>n[1]?0:1,x=Object.keys(tm).filter(i=>tm[i]==b).at(-1);tm[x]=1-b}match.tm=tm}
