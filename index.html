@@ -753,11 +753,11 @@ const HERO=[
  {n:'Falkra',a:'Böenstoß',t:'Schneller Dash in Laufrichtung',c:[.75,1,.45],cd:10},
  {n:'Quarrok',a:'Ankersprung',t:'Weiter Dash zum anvisierten Punkt',c:[1,.45,.1],cd:14},
  {n:'Tikk',a:'Zahnradtor',t:'Tor setzen, später dorthin zurück teleportieren',c:[1,.8,.2],cd:16},
- {n:'Der Zerstörer',a:'Stummschaltung',t:'Gegner im Umkreis von 22 m sind 5 Sek. stumm (keine Fähigkeit, keine Ult, kein Ton) und für dich durch Wände markiert',c:[1,.18,.6],cd:15}];
+ {n:'Der Zerstörer',a:'Stummschaltung',t:'Gegner im Umkreis von 22 m sind 5 Sek. stumm (keine Fähigkeit, keine Ult, kein Ton) und für dich durch Wände markiert',c:[1,.18,.6],cd:20}];
 const FOE={steel:'#1d1922',dsteel:'#0e0c12',gold:'#ff2f4d',leather:'#16121a',dark:'#08070a',wood:'#16121a',bone:'#2a2430'}, HK=K;
 const outM=c=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(...c),side:THREE.BackSide,fog:false});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat od=length((modelViewMatrix*vec4(position,1.)).xyz);transformed+=normalize(normal)*(.004+od*.0011);')};return m}, foeOut=outM([2.6,.1,.22]), palOut=outM([.1,.8,2.2]);
-const ULT=[{n:'Schattenfessel',t:'Q halten lädt den tödlichen Pfeil auf, loslassen schießt'},{n:'Infernosturz',t:'In der Luft Q: hoch hinaus, alle Gegner sehen, einen anklicken und als Rakete einschlagen'},{n:'Aschedrache',t:'Drache fliegt nach vorn und tötet jeden unter sich'},{n:'Doppelgänger',t:'5 Kopien laufen 12 Sek. umher und täuschen Gegner'},{n:'Erschütterung',t:'Schockwelle im Umkreis von 23 m: Getroffene sind 4 Sek. benommen. Triffst du jemanden, sitzt 4 Sek. lang jeder Schuss im Kopf'}];
-const WN=[...W.map(w=>w.n),'Aschedrache','Schattenfessel','Infernosturz'];
+const ULT=[{n:'Schattenfessel',t:'Q halten lädt den tödlichen Pfeil auf, loslassen schießt'},{n:'Infernosturz',t:'In der Luft Q: hoch hinaus, alle Gegner sehen, einen anklicken und als Rakete einschlagen'},{n:'Aschedrache',t:'Drache fliegt nach vorn und tötet jeden unter sich'},{n:'Doppelgänger',t:'5 Kopien laufen 12 Sek. umher. Wer eine abschießt, ist für dich 3 Sek. markiert, und sie explodiert'},{n:'Erschütterung',t:'Schockwelle im Umkreis von 23 m: Getroffene sind 4 Sek. benommen. Triffst du jemanden, sitzt 3 Sek. lang jeder Schuss im Kopf'}];
+const WN=[...W.map(w=>w.n),'Aschedrache','Schattenfessel','Infernosturz','Doppelgänger'];
 const xrM=new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,.035,.02),transparent:true,opacity:.86,depthTest:false,depthWrite:false,fog:false});
 function heroParts(k,base,lt){const f=[-1,1];
  if(k==4)return{h:[pc(sph(.2,24,18),'#1d1922',0,.08,0,0,0,0,.95,1.2,1.05),pc(rb(.25,.2,.1,.05),'#0c0a10',0,.05,-.14),...f.flatMap(s=>[pc(horn([[s*.12,.2,.02],[s*.3,.32,.06],[s*.36,.5,.02],[s*.27,.66,-.06]],.06),'#1d1922'),pc(horn([[s*.27,.52,-.0],[s*.3,.62,-.03],[s*.25,.74,-.09]],.034),'#ff2f4d')]),pc(horn([[0,.24,-.12],[0,.38,.02],[0,.36,.2],[0,.2,.32]],.045),'#ff2f4d')],
@@ -1254,6 +1254,7 @@ function letGo(){if(me.castT>now)me.castT=max(now,me.chg+.25)}
 function loose(){const c=f2(clamp((now-me.chg)/.75,0,1));me.castT=0;me.ultT=0;if(!me.alive||match.ph!='play')return;const v=new THREE.Vector3(0,0,-1).applyEuler(cam.rotation),o=cam.position,p=[o.x+v.x*.9,o.y+v.y*.9-.1,o.z+v.z*.9].map(f2),d=[v.x,v.y,v.z].map(f3);push(['q',0,...p,...d,c]);cast(me,0,p,d,c);shake=.35+c*.5;vk=1}
 function cast(e,k,p,d,c=0){if(!hi)recE.push({t:now,c:'cast',id:e===me?'me':e.id,k,p:p.slice(),d:d.slice(),q:c});S.ult(e===me?0:{x:e.x,z:e.z});announce(ULT[k].n,e===me?'Deine Ult ist aktiv':`${e.name} setzt die Ult ein`,1,false);if(e!==me)burst(e.x,e.y+1.2,e.z,40,HERO[k].c,6,.25,.8,-1);const l=hypot(...d)||1;d=d.map(v=>v/l);
   if(k==4){e.phone=now+.55;S.heave(e===me?0:{x:e.x,z:e.z});shocks.push({e,p:[p[0],floorAt(p[0],p[2],p[1]+.3),p[2]],t0:now+.36,on:0,hit:0,sc:0})}
+  if(k==3&&e!==me&&!hi&&e.dc){e.dc.forEach(popDc);e.dc=null}
   if(k==0){const m=makeArrow();m.position.set(...p);m.lookAt(p[0]-d[0],p[1]-d[1],p[2]-d[2]);m.scale.setScalar(3+c*1.8);arrows.push({e,p,d,m,c,t:0})}
   if(k==2){const m=dragons.find(q=>!q.visible)||dragons[0];drakes=drakes.filter(q=>q.m!==m);m.visible=true;drakes.push({e,x:p[0],z:p[2],dx:d[0],dz:d[2],s:-24,m});S.roar({x:e.x,z:e.z})}}
 function bindMe(by){if(!me.alive||me.storm||me.ghost||me.prot>now||!foe(by,me)||match.ph=='end')return;me.root=now+3;me.dashT=0;me.anchor=null;me.vx=me.vz=0;S.bind();hurtMe(by.id,40,0,6)}
@@ -1261,6 +1262,11 @@ function bindMe(by){if(!me.alive||me.storm||me.ghost||me.prot>now||!foe(by,me)||
 function decoys(){dropDc(me);const a0=random()*7;me.dc=[0,1,2,3,4].map(i=>{const a=a0+i*PI*2/5;return mkDc(me,me.x,me.y,me.z,{a,turn:now+rnd(1.2,3)})})}
 function mkDc(e,x,y,z,o){return Object.assign(Object.create(e),{owner:e,x,y,z,tx:x,tz:z,tyaw:0,yaw:0,vx:0,vy:0,vz:0,pitch:0,duck:0,ground:true,lift:0,alive:true,ghost:false,lite:false,zoom:0,ulti:0,prot:0,dc:null,gone:false,stepD:0,w:e.w,root:0,slow:0,actor:null,gate:null,...o})}
 function popDc(d){if(d.gone)return;d.gone=true;if(d.actor)scene.remove(d.actor);d.actor=null;burst(d.x,d.y+1,d.z,26,HERO[3].c,3.5,.22,.6,0);S.tele({x:d.x,z:d.z})}
+// Abgeschossene Kopie: markiert den Schuetzen fuer Tikk und explodiert (40 Schaden nah dran, nach aussen weniger)
+const DR=5;function dcBoom(d,by,o){const x=d.x,y=d.y,z=d.z;S.boom({x,z});wave(x,y+.12,z,DR,[1.5,.8,.15]);for(let i=0;i<46;i++){const a=rnd(0,7),v=rnd(2,9);puff(x,y+.9,z,cos(a)*v,rnd(1,8),sin(a)*v,i%3?[.16,.13,.10]:[1.9,1,.2],i%3?rnd(.12,.34):rnd(.04,.12),rnd(.4,1),13)}
+  if(o===me&&by!==me&&by.alive){by.mk=now+3;say(`${by.name} markiert`,'Hat auf deine Kopie geschossen',1.4);S.lockon()}
+  if(by===me)say('Das war nur eine Kopie!',`${o.name} sieht dich 3 Sek. durch Wände`,1.6);
+  if(o!==me&&me.alive&&foe(o,me)){const D=hypot(me.x-x,me.y-y,me.z-z);if(D<DR&&sees({x,z},y+1,me,me.y+1.2)){shake=max(shake,.4);hurtMe(o.id,Math.round(40*(1-.6*D/DR)),false,8)}}}
 function dropDc(e){for(const d of (Object.hasOwn(e,'dc')&&e.dc)||[])if(d.actor)scene.remove(d.actor);e.dc=null}
 const targets=()=>[...others.values()].flatMap(e=>e.dc?[e,...e.dc.filter(d=>!d.gone)]:[e]);
 function dcTick(dt){if(me.dc){if(now>me.ultT||!me.alive){me.dc.forEach(popDc);me.dc=null}else for(const d of me.dc){if(d.gone)continue;if(!d.actor)d.actor=cloneActor(myActor());d.w=me.w;
@@ -1326,7 +1332,7 @@ function shockTick(dt){
   const act=me.aim>now&&me.alive&&!hi,A=act?aimAt():null,q=$('aq');$('cross').classList.toggle('lk',act);
   if(A&&trig&&W[me.w].mag){const k=1-Math.exp(-dt*26);let d=(Math.atan2(-A.d.x,-A.d.z)-me.yaw)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;me.yaw+=d*k;me.pitch+=(Math.asin(clamp(A.d.y,-1,1))-me.pitch)*k}
   q.hidden=!A;if(A){cam.updateMatrixWorld();AV.copy(A.d).multiplyScalar(A.L).add(cam.position).project(cam);q.style.transform=`translate(${(AV.x*.5+.5)*innerWidth}px,${(-AV.y*.5+.5)*innerHeight}px) scale(${clamp(9/A.L,.45,1.8)})`}
-  $('at').hidden=!act;if(act)$('atb').style.width=100*(me.aim-now)/4+'%'}
+  $('at').hidden=!act;if(act)$('atb').style.width=100*(me.aim-now)/3+'%'}
 const ftT=tex(64,128,g=>{g.fillStyle='#fff';g.beginPath();g.ellipse(33,42,17,34,.06,0,7);g.fill();g.beginPath();g.ellipse(31,104,13,17,0,0,7);g.fill();g.globalCompositeOperation='destination-out';for(let y=14;y<72;y+=9)g.fillRect(10,y,44,3);g.fillRect(14,102,36,3)}),ftG=new THREE.PlaneGeometry(.2,.42).rotateX(-PI/2),ftP=[...Array(90)].map(()=>{const m=new THREE.Mesh(ftG,new THREE.MeshBasicMaterial({map:ftT,color:new THREE.Color(3,.42,.1),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));m.visible=false;m.userData.noCast=1;scene.add(m);return m});let ftI=0;
 function footTick(dt){const on=me.alive&&gV('foot')&&!hi&&!rep&&match.ph!='end';for(const m of ftP)if(m.visible){m.userData.l-=dt;m.material.opacity=.9*clamp(m.userData.l/1.2,0,1);if(!on||m.userData.l<=0)m.visible=false}if(!on)return;for(const e of others.values()){if(!e.alive||e.ghost||!foe(e,me)||!e.ground||!hypot(e.vx,e.vz)){continue}const q=e.fp||(e.fp={x:e.x,z:e.z,s:1}),d=hypot(e.x-q.x,e.z-q.z);if(d<.72)continue;const dx=(e.x-q.x)/d,dz=(e.z-q.z)/d;q.x=e.x;q.z=e.z;q.s*=-1;if(d>4)continue;const m=ftP[ftI=(ftI+1)%ftP.length];m.position.set(e.x-dz*.11*q.s,floorAt(e.x,e.z,e.y+.2)+.025,e.z+dx*.11*q.s);m.rotation.y=Math.atan2(-dx,-dz);m.scale.x=q.s;m.userData.l=3;m.visible=true}}
 const pulses=[];let muted=false;
@@ -1352,7 +1358,7 @@ const KI={};{const w=360,h=120,rt=new THREE.WebGLRenderTarget(w,h),sc=new THREE.
   W.forEach((_,k)=>{const g=buildGun(k);sc.add(g);g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),L=(b.max.z-b.min.z)/2*1.04,H=(b.max.y-b.min.y)/2*1.08,A=max(L/w,H/h);oc.left=-A*w;oc.right=A*w;oc.top=A*h;oc.bottom=-A*h;oc.position.set(-3,c.y,c.z);oc.updateProjectionMatrix();const tm=renderer.toneMapping;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,oc);renderer.readRenderTargetPixels(rt,0,0,w,h,px);renderer.setRenderTarget(null);renderer.setClearColor(0,bg);sc.remove(g);
     const cv=document.createElement('canvas');const x0=max(0,floor(w/2-L/A/2-2)),W2=min(w,Math.ceil(L/A+4));cv.width=W2;cv.height=h;const x=cv.getContext('2d'),d=x.createImageData(W2,h);for(let y=0;y<h;y++)for(let q=0;q<W2;q++){const a=px[((h-1-y)*w+q+x0)*4+3],o=(y*W2+q)*4;d.data[o]=d.data[o+1]=d.data[o+2]=255;d.data[o+3]=a}x.putImageData(d,0,0);KI[k]=cv.toDataURL()});rt.dispose();
   const sv=(b,v='0 0 64 32')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" fill="#fff">${b}</svg>`);
-  KI[5]=sv('<path d="M2 12c10-10 20-10 27-2l5-6 2 6 6 1 12-6-4 9 11 1-10 4-7 1-6 6-3 5-2-7-6-1-6 6v-8C16 20 8 18 2 12z"/>');KI[6]=sv('<path d="M2 14h42l-6-8 24 10-24 10 6-8H2l4-2zM0 9l8 4H4zM0 23l8-4H4z"/>');KI[7]=sv('<path d="M16 1c3 8 13 11 13 20 0 7-5 10-12 10S4 27 4 20c0-6 4-8 5-13 3 2 4 5 4 8 3-3 4-8 3-14z"/>','0 0 33 32');KI.hs=sv('<path fill-rule="evenodd" d="M16 3C8 3 4 8 4 14c0 5 2 7 4 9v5h16v-5c2-2 4-4 4-9 0-6-4-11-12-11zm-5 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm10 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M31 1L19 9l3 1-5 5 9-5-3-1z" stroke="#0a090c" stroke-width="1"/>','0 0 32 32')}
+  KI[8]=sv('<path d="M14 3a4 4 0 1 1-.01 0zM7 25c0-9 3-13 7-13s7 4 7 13zM31 3a4 4 0 1 1-.01 0zM24 25c0-9 3-13 7-13s7 4 7 13z"/>');KI[5]=sv('<path d="M2 12c10-10 20-10 27-2l5-6 2 6 6 1 12-6-4 9 11 1-10 4-7 1-6 6-3 5-2-7-6-1-6 6v-8C16 20 8 18 2 12z"/>');KI[6]=sv('<path d="M2 14h42l-6-8 24 10-24 10 6-8H2l4-2zM0 9l8 4H4zM0 23l8-4H4z"/>');KI[7]=sv('<path d="M16 1c3 8 13 11 13 20 0 7-5 10-12 10S4 27 4 20c0-6 4-8 5-13 3 2 4 5 4 8 3-3 4-8 3-14z"/>','0 0 33 32');KI.hs=sv('<path fill-rule="evenodd" d="M16 3C8 3 4 8 4 14c0 5 2 7 4 9v5h16v-5c2-2 4-4 4-9 0-6-4-11-12-11zm-5 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm10 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M31 1L19 9l3 1-5 5 9-5-3-1z" stroke="#0a090c" stroke-width="1"/>','0 0 32 32')}
 /* ================= Treffer ================= */
 function rayMan(o,d,far,e){const D=e.duck*.46,hy=e.y+1.72-D,ox=o.x-e.x,oz=o.z-e.z;let best=far,part=null;
   {const fx=-sin(e.yaw)*.03,fz=-cos(e.yaw)*.03,X=ox-fx,Y=o.y-hy,Z=oz-fz,b=X*d.x+Y*d.y+Z*d.z,q=b*b-(X*X+Y*Y+Z*Z-.265*.265);if(q>0){const t=-b-sqrt(q);if(t>0&&t<best){best=t;part='head'}}}
@@ -1368,7 +1374,7 @@ function reload(){if(me.lady>now||me.phone>now)return;const w=W[me.w];if(!w.mag|
 // Sichtbare Gegner im Blickfeld: Kopf frei? Dann der naechste zur Bildmitte
 const AV=new THREE.Vector3(),AF=new THREE.Vector3();
 function aimAt(){if(!(me.aim>now)||!me.alive)return null;const o=cam.position;AF.set(-sin(me.yaw)*cos(me.pitch),sin(me.pitch),-cos(me.yaw)*cos(me.pitch));let b=null,bd=.68;for(const e of others.values()){if(!e.alive||e.ghost||e.prot||e.ulti==2&&e.cls==1||!foe(me,e))continue;AV.set(e.x-sin(e.yaw)*.03,e.y+1.72-.46*e.duck,e.z-cos(e.yaw)*.03).sub(o);const L=AV.length();if(L<.3)continue;AV.divideScalar(L);const q=AV.dot(AF);if(q<=bd||ray(o.x,o.y,o.z,AV.x,AV.y,AV.z,L).t<L-.12)continue;bd=q;b={e,d:AV.clone(),t:max(.1,L-.24),L}}return b}
-function gotAim(){if(me.shkT===me.shk)return;me.shkT=me.shk;me.aim=now+4;S.lockon();say('Getroffen!','4 Sekunden sitzt jeder Schuss im Kopf',1.6);relEnd=0;if(W[me.w].mag&&!ammo[me.w]){ammo[me.w]=W[me.w].mag;hudAmmo()}}
+function gotAim(){if(me.shkT===me.shk)return;me.shkT=me.shk;me.aim=now+3;S.lockon();say('Getroffen!','3 Sekunden sitzt jeder Schuss im Kopf',1.6);relEnd=0;if(W[me.w].mag&&!ammo[me.w]){ammo[me.w]=W[me.w].mag;hudAmmo()}}
 function fire(){if(me.storm){if(fresh){fresh=false;launch()}return}const w=W[me.w];if(!me.alive||now<nextShot||now<drawEnd||relEnd||me.ghost||me.storm||me.lady>now||me.phone>now||me.castT>now||match.ph=='end')return;if(!w.auto&&!fresh)return;
   if(!w.melee&&!ammo[me.w]){reload();return}fresh=false;nextShot=now+60/w.rpm;me.prot=0;
   const i=min(floor(spray),SPRAY.length-1),sg=w.rec,sd=spread()*PI/180,a=random()*PI*2,rr2=sqrt(random())*sd;
@@ -1378,7 +1384,7 @@ function fire(){if(me.storm){if(fresh){fresh=false;launch()}return}const w=W[me.
   if(!w.melee){if(!gV('inf'))ammo[me.w]--;flash=.045;spray++;sprayT=now;const n=SPRAY[min(i+1,SPRAY.length-1)];{const rk=(1-gV('rec'))*PI/180*sg;punT=AT?[0,0]:[n[0]*rk,-n[1]*rk]};
     const m=new THREE.Vector3(.13,-.1,-.95).applyEuler(cam.rotation).add(o);tracer(m,p);{const c=new THREE.Vector3(1,0,0).applyEuler(cam.rotation);if(!w.zoom)eject(new THREE.Vector3(.15,-.10,-.42).applyEuler(cam.rotation).add(o),[c.x,0,c.z],me.vx,me.vz);else setTimeout(()=>me.alive&&eject(new THREE.Vector3(.17,-.12,-.42).applyEuler(cam.rotation).add(cam.position),[cos(me.yaw),0,-sin(me.yaw)],me.vx,me.vz,1.7),620);for(let i=0;i<2;i++)puff(m.x,m.y,m.z,rnd(-.2,.2),rnd(.2,.6),rnd(-.2,.2),[.20,.19,.18],rnd(.08,.16),rnd(.3,.6),-.3)}if(w.zoom){me.zoom=0;setTimeout(()=>S.bolt(),520)}}
   recE.push({t:now,id:'me',w:me.w,p:p.clone(),a:new THREE.Vector3(me.x,me.y+1.4,me.z)});hudAmmo();push(['s',me.w,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),vic?1:0]);
-  if(vic?.owner){push(['x',vic.owner.id,vic.owner.dc.indexOf(vic)]);popDc(vic);mark(false);S.hit()}
+  if(vic?.owner){push(['x',vic.owner.id,vic.owner.dc.indexOf(vic)]);popDc(vic);dcBoom(vic,me,vic.owner);mark(false);S.hit()}
   else if(vic){burst(p.x,p.y,p.z,part=='head'?12:8,[.34,.012,.01],part=='head'?4.5:3.2,.10,.5);
     let dmg=part=='head'&&!w.melee?200:part=='body'?w.body:w.limb;if(w.melee&&cos(vic.yaw-me.yaw)>.5)dmg=200;
     if(vic.prot)dmg=0;const hd=part=='head'&&!w.melee;if(dmg)pop(dmg,hd);if(dmg)push(['h',vic.id,dmg,hd?1:0,me.w]);mark(hd);hd?S.head():S.hit()}
@@ -1421,13 +1427,13 @@ function receive(dt){if(!net)return;const ps=net.peers(),live=new Set();let host
         if(v[1]=='s')remoteShot(e,floor(num(v[2],0,4)),new THREE.Vector3(num(v[3],-60,60),num(v[4],-1,150),num(v[5],-60,60)),v[6]);
         else if(v[1]=='q')cast(e,floor(num(v[2],0,4)),[num(v[3],-AR-1,AR+1),num(v[4],0,20),num(v[5],-AR-1,AR+1)],[num(v[6],-1,1),num(v[7],-1,1),num(v[8],-1,1)],num(v[9],0,1));
         else if(v[1]=='l')impact(num(v[2],-AR,AR),num(v[3],0,12),num(v[4],-AR,AR));
-        else if(v[1]=='x'){const o=v[2]===me.id?me:others.get(v[2]),d=o?.dc?.[floor(num(v[3],0,4))];if(d&&(o!==me||foe(e,me)))popDc(d)}
+        else if(v[1]=='x'){const o=v[2]===me.id?me:others.get(v[2]),d=o?.dc?.[floor(num(v[3],0,4))];if(d&&!d.gone&&foe(e,o)){popDc(d);dcBoom(d,e,o)}}
         else if(v[1]=='p')takePot(floor(num(v[2],0,20)));
         else if(v[1]=='c'){const a=[num(v[2],-AR,AR),num(v[3],0,15),num(v[4],-AR,AR)];e.hook={a,t:now,end:now+1.5};S.chain({x:e.x,z:e.z})}
         else if(v[1]=='a'){abilityFx(e,v[2]==null?undefined:floor(num(v[2],0,4)))}
         else if(v[1]=='h'&&v[2]===me.id)hurtMe(e.id,num(v[3],0,200),!!v[4],floor(num(v[5],0,7)));
         else if(v[1]=='b'){if(v[2]===me.id&&me.alive&&me.cls==4&&foe(e,me)&&now-(me.shk??-9)<3)gotAim()}
-        else if(v[1]=='k')onKill(v[2],e.id,!!v[3],floor(num(v[4],0,7)))}}
+        else if(v[1]=='k')onKill(v[2],e.id,!!v[3],floor(num(v[4],0,8)))}}
     if(q.m&&typeof q.m=='object')hosts.push([p.peer,q.m]);cand.push([e.j,p.peer])}
   for(const[id,e]of others)if(!live.has(id)){if(e.actor){ragEnd(e.actor.userData);scene.remove(e.actor)};dropDc(e);if(e.ch)scene.remove(e.ch);if(e.gm)scene.remove(e.gm);if(e.tag)e.tag.material.map.dispose();others.delete(id);seen.delete(id)}
   // Wer am längsten da ist, führt Zeit und Teams
@@ -1519,7 +1525,7 @@ document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenE
 const NM=['arena-dm','arena-tdm','arena-zone'];let roomP=null,busy=false;
 // Direkte Verbindung zwischen den Spielern (WebRTC). Wer zuerst da ist, leitet die Daten weiter.
 // Veraltete Seite im Zwischenspeicher? Dann einmal die neue laden, sonst findet man die anderen nicht
-const VERSION='15';if(location.protocol=='https:')fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>+VERSION&&!playing&&new URLSearchParams(location.search).get('v')!==t)location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
+const VERSION='16';if(location.protocol=='https:')fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>+VERSION&&!playing&&new URLSearchParams(location.search).get('v')!==t)location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{});
 const clean=v=>String(v).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16),rc=$('rc');
 let code='';try{code=clean(decodeURIComponent(location.hash.slice(1)))}catch{}
 rc.value=code||'finito';
@@ -1527,7 +1533,7 @@ const setHash=()=>{rc.value=clean(rc.value)||'finito';try{history.replaceState(n
 addEventListener('hashchange',()=>{const c=clean(location.hash.slice(1));if(c)rc.value=c});
 const isFile=location.protocol=='file:';if(isFile)$('cp').textContent='Raum-Code kopieren';
 $('cp').onclick=async()=>{setHash();const t=isFile?rc.value:location.href;try{await navigator.clipboard.writeText(t);$('net').textContent=isFile?'Code kopiert. Deine Freunde brauchen diese Datei und denselben Code.':'Link kopiert. Schick ihn deinen Freunden.'}catch{$('net').textContent=t}};
-function p2p(name){const id='p'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),hub='finito-v15-'+rc.value+'-'+name,P=new Map(),conns=new Map();
+function p2p(name){const id='p'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),hub='finito-v16-'+rc.value+'-'+name,P=new Map(),conns=new Map();
   let peer=null,up=null,mine={},n=0,dead=false,ready,fail;const first=new Promise((a,b)=>{ready=a;fail=b}),mk=x=>window.__peer?new Peer(x,window.__peer):x?new Peer(x):new Peer();
   const wait=()=>new Promise(q=>setTimeout(q,rnd(300,1200)));
   const take=(i,s,p)=>{if(typeof i!='string'||i.length>40||i===id||!p||typeof p!='object')return false;const o=P.get(i);if(o&&s<=o.s&&o.s-s<500)return false;if(!o&&P.size>12)return false;P.set(i,{s:Number(s)||0,at:performance.now(),peer:i,sameTab:false,presence:p});return true};
@@ -1617,7 +1623,7 @@ function vicTick(dt){if(vic.t>11.5){toMenu();return}vic.t+=dt;const T=vic.t;for(
   const fw=floor(T/.8);if(fw!==vic.b){vic.b=fw;const g=random()<.5?[2.1,1.25,.4]:[1.7,1.55,1.3];burst(rnd(-13,13),rnd(9,14),rnd(-6,13),80,g,11,.3,1.6,4)}
   const a=sin(T*.35)*.3,R=5.7-.5*sin(T*.3);cam.position.set(sin(a)*R,1.75+sin(T*.5)*.3,24+cos(a)*R);cam.lookAt(0,2.75,24);cam.fov=52;cam.updateProjectionMatrix()}
 // Replay: die letzten Sekunden laufend mitschneiden, nach dem Tod aus Sicht des Killers zeigen
-let hi=null,vicW=0,klog=[];const best=new Map(),UL={5:'Aschedrache',6:'Schattenfessel',7:'Infernosturz'};
+let hi=null,vicW=0,klog=[];const best=new Map(),UL={5:'Aschedrache',6:'Schattenfessel',7:'Infernosturz',8:'Doppelgänger'};
 // Jeder Kill wird bewertet: Ult, Serie innerhalb von 6 Sekunden, Kopfschuss, Dolch, Weitschuss, Luftschuss
 function noteKill(a,b,head,w){if(match.ph!='play'&&match.ph!='end'||a===b)return;const d=hypot(a.x-b.x,a.z-b.z);klog=klog.filter(q=>now-q.t<12);klog.push({t:now,a:a.id,b:b.id,w,head:!!head&&w<5,z:w<5&&(a===me?me.aim>now:a.aiming),dy:b.dy,d,air:!a.ground&&w<5});const C=klog.filter(q=>q.a===a.id&&now-q.t<=6),s=C.reduce((n,q)=>n+10+(q.w>=5?55:0)+(q.z?20:0)+(q.head?14:0)+(q.w==4?8:0)+(q.w==3?25:0)+(q.d>28?10:0)+(q.air?10:0),0)+(C.length-1)*45,o=best.get(a.id);if(!o||s>=o.s)best.set(a.id,{s,C,t:now,clip:null,id:a.id})}
 function clipIt(q){const T0=max(q.C[0].t-2.6,now-10.5);q.clip={T0,T1:q.t+1.25,fr:rec.filter(r=>r.t>=T0-.1),ev:recE.filter(r=>r.t>=T0)}}
