@@ -3,7 +3,7 @@ const r2=(n,r)=>min(n,r<.012?8:r<.03?12:18),SphG=function(r,a,b,...q){const k=r>
 /* ================= Waffen ================= */
 // body = Treffer auf Oberkörper (4 bis zum Tod), limb = Arme/Beine (5 bis zum Tod), Kopf tötet immer
 const W=[
- {n:'Runengewehr',rpm:600,auto:1,body:26,limb:21,mag:30,rel:1.35,z:[42],sp:.22,mv:4.6,rec:1,speed:6.1,c:[1,.42,.1]},
+ {n:'Runengewehr',rpm:500,auto:1,body:34,limb:26,mag:30,rel:1.35,z:[42],sp:.22,mv:4.6,rec:1,speed:6.1,c:[1,.42,.1]},
  {n:'Arkankarabiner',rpm:666,auto:1,body:25,limb:20,mag:30,rel:1.5,z:[38],sp:.18,mv:4,rec:.68,speed:6.3,c:[.2,.65,1]},
  {n:'Donnerfaust',rpm:270,auto:0,body:26,limb:21,mag:12,rel:1.1,z:[52],sp:.3,mv:3,rec:1.7,speed:6.8,c:[1,.85,.25]},
  {n:'Seelendolch',rpm:110,auto:1,melee:1,body:40,limb:40,mag:0,rel:0,sp:0,mv:0,rec:0,speed:8.3,c:[.35,1,.8]},
